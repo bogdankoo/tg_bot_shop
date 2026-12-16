@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Адмінка</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .app.wide { max-width: 980px; padding-bottom: 32px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .bar select { width: auto; min-width: 180px; }
+    .bar .spacer { flex: 1; }
+    .tabs { display: flex; gap: 4px; padding: 8px 16px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .tabs button { border: 0; background: none; padding: 10px 14px; border-bottom: 2px solid transparent; color: var(--hint); }
+    .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--hint); font-weight: 500; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    .scroll { overflow-x: auto; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > * { flex: 1 1 200px; }
+    .stat { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+    .stat b { display: block; font-size: 24px; margin-top: 4px; }
+    dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); width: min(560px, 94vw); padding: 18px; }
+    dialog::backdrop { background: rgba(0, 0, 0, .45); }
+    .login { max-width: 360px; margin: 18vh auto; padding: 0 16px; }
+    .login h1 { font-size: 22px; }
+    h2 { font-size: 18px; margin: 20px 0 10px; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    .off { opacity: .5; }
+    .en-box { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin-bottom: 14px; }
+    .en-box summary { cursor: pointer; font-weight: 600; }
+    .en-box[open] summary { margin-bottom: 8px; }
+    .login p { margin: 0 0 12px; }
+    /* страница импорта */
+    .imp-card { border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 14px; }
+    .imp-card h3 { margin: 0 0 10px; font-size: 17px; }
+    .imp-card details { margin-bottom: 10px; }
+    .imp-card summary, .imp > details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+    .imp-table th, .imp-table td { padding: 8px 8px; font-size: 14px; }
+    .imp-badge { display: inline-block; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--hint); }
+    .imp-badge.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .imp-badge.no { text-decoration: line-through; opacity: .7; }
+    pre.code { margin: 8px 0; padding: 10px 12px; background: var(--surface); border-radius: 8px; overflow-x: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre; }
+    .imp-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 16px; border: 2px dashed var(--line); border-radius: var(--r); text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+    .imp-drop:hover, .imp-drop:focus-visible, .imp-drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+    .imp-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .imp-report { margin-top: 12px; padding: 12px 14px; background: var(--surface); border-radius: var(--r); }
+    .imp-line { margin: 6px 0 0; font-size: 14px; }
+    .imp-line.ok { color: #2e9e5b; }
+    .imp-line.bad { color: #d4452a; font-weight: 600; }
+    .imp-line.warn { color: #d98a00; }
+    .imp-list { margin: 4px 0 0; padding-left: 20px; font-size: 13px; color: var(--hint); }
+    .imp-cols { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+    .imp-chip { padding: 2px 8px; border-radius: 6px; font-size: 12px; border: 1px solid var(--line); }
+    .imp-chip.ok { color: #2e9e5b; border-color: color-mix(in srgb, #2e9e5b 50%, transparent); }
+    .imp-chip.skip { color: var(--hint); text-decoration: line-through; opacity: .8; }
+    .imp-ph { display: block; font-size: 12px; white-space: nowrap; }
+    .imp-ph.ok { color: #2e9e5b; } .imp-ph.missing { color: #d4452a; } .imp-ph.noarchive { color: #d98a00; }
+    .imp-done { border-color: #2e9e5b; }
+    .imp-drop.small { padding: 14px 12px; }
+    .btn.danger { background: transparent; color: #d4452a; border: 1px solid color-mix(in srgb, #d4452a 55%, transparent); }
+    .btn.danger:hover { background: color-mix(in srgb, #d4452a 12%, transparent); }
+    .row-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: nowrap; }
+    .row-actions .btn { white-space: nowrap; padding: 8px 12px; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .thumb { position: relative; width: 92px; }
+    .thumb img { width: 92px; height: 115px; object-fit: cover; border-radius: 10%; display: block; background: var(--surface); }
+    .thumb .cover, .thumb .mk { position: absolute; left: 4px; bottom: 4px; border: 0; border-radius: 6px; font-size: 11px; padding: 1px 6px; color: #fff; }
+    .thumb .cover { background: var(--accent); }
+    .thumb .mk { background: rgba(0, 0, 0, .6); cursor: pointer; }
+    .thumb .x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .65); color: #fff; line-height: 1; cursor: pointer; }
+    dialog { max-height: 92vh; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>
