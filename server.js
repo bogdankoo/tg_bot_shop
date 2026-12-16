@@ -1,5 +1,5 @@
 // Локальний запуск: node server.js
-// Сам код сайту лежить в app.js і однаково працює на Vercel (див. api/[...path].js).
+// Сам код сайту лежить в app.js і однаково працює на Vercel (див. api/index.js).
 // Тут додатково: роздача статичних файлів, бот у режимі опитування та безкоштовний тунель для Telegram.
 import http from 'node:http';
 import path from 'node:path';
