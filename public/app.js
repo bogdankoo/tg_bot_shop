@@ -56,6 +56,13 @@ if (location.hash.includes('tgWebAppData') || location.search.includes('tgWebApp
 // ---------- який магазин відкрити: ?shop=slug або start_param із Telegram ----------
 const slug = new URLSearchParams(location.search).get('shop') || tg?.initDataUnsafe?.start_param || 'street';
 
+// Дані магазину запитуємо одразу, паралельно з вибором мови: так каталог зʼявляється миттєво після вибору
+const dataPromise = Promise.all([
+  api(`/api/shop?shop=${encodeURIComponent(slug)}`),
+  api(`/api/products?shop=${encodeURIComponent(slug)}`),
+]);
+dataPromise.catch(() => {}); // помилку покажемо нижче, коли мова вже відома
+
 // ---------- вибір мови при першому вході ----------
 function pickLanguage() {
   return new Promise(resolve => {
@@ -82,7 +89,7 @@ view.replaceChildren(skeleton());
 
 let shop, products;
 try {
-  [shop, products] = await Promise.all([api(`/api/shop?shop=${encodeURIComponent(slug)}`), api(`/api/products?shop=${encodeURIComponent(slug)}`)]);
+  [shop, products] = await dataPromise;
 } catch (e) {
   view.replaceChildren(h('div', { class: 'empty' }, t('load.fail', { err: e.message })));
   throw e;
