@@ -36,7 +36,8 @@ export async function botUsername() {
 
 const shopBySlug = slug => db.get('SELECT * FROM shops WHERE slug = ?', String(slug || ''));
 const defaultSlug = () => process.env.DEFAULT_SHOP || 'street';
-const baseOf = ctx => String(ctx?.baseUrl || process.env.PUBLIC_URL || '').replace(/\/$/, '');
+const envBase = () => (process.env.VERCEL ? '' : process.env.PUBLIC_URL || '');
+const baseOf = ctx => String(ctx?.baseUrl || envBase()).replace(/\/$/, '');
 
 // Мова повідомлень бота: українська для uk/ru, інакше англійська. У самому застосунку мову обирає користувач.
 const botLang = msg => (/^(uk|ru)/i.test(msg.from?.language_code || '') ? 'uk' : 'en');
@@ -133,7 +134,7 @@ export async function handleUpdate(update, ctx = {}) {
 // Кнопка «Магазин» біля поля вводу ведёт на магазин за замовчуванням
 export async function refreshMenuButton(baseUrl) {
   if (!token()) return;
-  const base = String(baseUrl || process.env.PUBLIC_URL || '').replace(/\/$/, '');
+  const base = String(baseUrl || envBase()).replace(/\/$/, '');
   if (!base) { console.log('Бот: адреса сайту не задана, кнопка магазину не налаштована'); return; }
   const r = await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Магазин / Shop', web_app: { url: `${base}/?shop=${defaultSlug()}` } } });
   console.log(r.ok ? `Бот: кнопка меню веде на ${base}/?shop=${defaultSlug()}` : `Бот: кнопка меню не налаштувалась: ${r.description}`);

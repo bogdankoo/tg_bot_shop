@@ -5,3 +5,6 @@ data/
 node_modules/
 .vercel
 .claude/
+
+# Временный файл с переменными для вставки в Vercel. Секреты! В git не попадает, после использования удалите.
+vercel-env.txt

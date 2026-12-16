@@ -59,7 +59,8 @@ async function readJson(req) {
 
 // Публічна адреса сайту: зі змінної PUBLIC_URL або із заголовків запиту (на Vercel це ваш домен)
 function baseUrlOf(req, { fromRequest = false } = {}) {
-  const env = String(process.env.PUBLIC_URL || '').replace(/\/$/, '');
+  // На Vercel PUBLIC_URL ігноруємо: стара адреса тунелю в змінній ламала кнопки бота. Домен беремо із запиту.
+  const env = process.env.VERCEL ? '' : String(process.env.PUBLIC_URL || '').replace(/\/$/, '');
   if (env && !fromRequest) return env;
   const host = req.headers['x-forwarded-host'] || req.headers.host || '';
   const proto = req.headers['x-forwarded-proto'] || (/^localhost|^127\./.test(host) ? 'http' : 'https');
